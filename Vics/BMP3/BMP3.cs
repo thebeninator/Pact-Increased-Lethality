@@ -15,6 +15,7 @@ using GHPC.Player;
 using GHPC.State;
 using GHPC.Utility;
 using GHPC.Vehicle;
+using GHPC.Weaponry;
 using GHPC.Weapons;
 using MelonLoader.Utils;
 using ModUtil;
