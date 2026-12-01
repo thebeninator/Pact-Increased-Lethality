@@ -56,7 +56,7 @@ namespace PactIncreasedLethality
                 corSystem.playSound(sound, Mod.audio_channel_group, true, out new_channel);
 
                 float game_vol = Mod.audio_settings_manager._previousVolume;
-                float gun_vol = interior ? game_vol * 1.1f : game_vol * 1.1f;
+                float gun_vol = game_vol;
 
                 if (!is_player_instance && !CameraManager._instance.ExteriorMode)
                 {

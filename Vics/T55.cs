@@ -534,9 +534,9 @@ namespace PactIncreasedLethality
             ammo_3bk17m.VisualModel.GetComponent<AmmoStoredVisual>().AmmoType = ammo_3bk17m;
             ammo_3bk17m.VisualModel.GetComponent<AmmoStoredVisual>().AmmoScriptable = ammo_codex_3bk17m;
 
-            if ((AssetUtilApi.VehicleInMission("T55A") && use_9m117.Value) || (AssetUtilApi.VehicleInMission("T62") && T62.use_9m117.Value))
+            if (true)
             {
-                AssetUtilApi.LoadVanillaVehicle("STATIC_9K111_SA", temp: true);
+                AssetUtilApi.LoadVanillaVehicle("STATIC_9K111", temp: true);
 
                 codex_scriptables = Resources.FindObjectsOfTypeAll<AmmoCodexScriptable>();
                 ammo_9m111 = codex_scriptables.Where(o => o.name == "ammo_9M111").FirstOrDefault().AmmoType;
