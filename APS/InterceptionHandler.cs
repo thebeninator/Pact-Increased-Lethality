@@ -18,15 +18,15 @@ namespace ActiveProtectionSystem
             if (__instance.ShotInfo.TypeInfo.Caliber < aps.schema.min_engage_caliber && __instance.ShotInfo.TypeInfo.Caliber != 0f) return true;
             if (__instance.CurrentSpeed < aps.schema.min_engage_velocity || __instance.CurrentSpeed > aps.schema.max_engage_velocity) return true;
 
-            __instance.Story.builder.AppendLine("Detected by APS radar");
+            __instance.Story._events.Add("Detected by APS radar");
 
             if (!aps.TryFireProjectile(__instance._lastFramePosition))
             {
-                __instance.Story.builder.AppendLine("APS launcher expended");
+                __instance.Story._events.Add("APS launcher expended");
                 return true;
             }
 
-            __instance.Story.builder.AppendLine("Intercepted by APS");
+            __instance.Story._events.Add("Intercepted by APS");
             __instance._parentUnit = aps.parent_unit;
             __instance._frameData.VehicleStruck = aps.parent_unit;
             __instance.ShotInfo.Distance = Vector3.Distance(impact_point, __instance.Shooter.transform.position);
