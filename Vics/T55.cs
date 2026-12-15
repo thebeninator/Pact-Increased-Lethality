@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using ActiveProtectionSystem;
 using GHPC;
+using GHPC.Effects.Voices;
 using GHPC.Equipment.Optics;
 using GHPC.State;
 using GHPC.Utility;
@@ -48,6 +49,8 @@ namespace PactIncreasedLethality
         static AmmoType ammo_9m111;
 
         static MelonPreferences_Entry<bool> t55_patch;
+        static MelonPreferences_Entry<bool> soviet_t55a;
+        static GameObject soviet_crew_voice;
         static MelonPreferences_Entry<bool> use_3bk17m;
         static MelonPreferences_Entry<bool> use_3bm25;
         static MelonPreferences_Entry<bool> use_br412d;
@@ -84,6 +87,12 @@ namespace PactIncreasedLethality
         public static void Config(MelonPreferences_Category cfg)
         {
             t55_patch = cfg.CreateEntry<bool>("T-55 Patch", true);
+
+
+            soviet_t55a = cfg.CreateEntry<bool>("Soviet Crew (T-55A)", false);
+            soviet_t55a.Comment = "Adds Russian voice acting";
+            soviet_t55a.Description = " ";
+
 
             use_3bm25 = cfg.CreateEntry<bool>("Use 3BM25", true);
             use_3bm25.Comment = "Replaces 3BM20 (improved penetration)";
@@ -128,6 +137,8 @@ namespace PactIncreasedLethality
 
             drozd_max_engage_velocity = cfg.CreateEntry<float>("Max Engagement Velocity (T-55/Drozd)", 700f);
             drozd_max_engage_velocity.Comment = "Maximum velocity a projectile can travel at for it to be engaged by Drozd";
+
+
         }
 
         private static void HandleConversion(Vehicle vic)
@@ -367,6 +378,9 @@ namespace PactIncreasedLethality
                 Transform turret_parts = t55am1_kit.transform.Find("TURRET");
                 turret_parts.SetParent(turret.GetComponent<LateFollowTarget>()._lateFollowers[0].transform);
 
+                Transform gdr_roundel = turret_parts.Find("CHEEKS/GDR ROUNDEL");
+                gdr_roundel.gameObject.SetActive(!soviet_t55a.Value);
+
                 if (actually_has_drozd)
                 {
                     turret_parts.gameObject.SetActive(false);
@@ -386,6 +400,20 @@ namespace PactIncreasedLethality
                     if (engine_upr.Value) vic._friendlyName += "-1";
                 }
             }
+            if (soviet_t55a.Value)
+            {
+
+                vic.transform.Find("DE Tank Voice").gameObject.SetActive(false);
+                GameObject crew_voice = GameObject.Instantiate(soviet_crew_voice, vic.transform);
+                crew_voice.transform.localPosition = new Vector3(0, 0, 0);
+                crew_voice.transform.localEulerAngles = new Vector3(0, 0, 0);
+                CrewVoiceHandler handler = crew_voice.GetComponent<CrewVoiceHandler>();
+                handler._chassis = vic._chassis as NwhChassis;
+                vic._crewVoiceHandler = handler;
+                crew_voice.SetActive(true);
+
+            }
+
         }
 
         public static IEnumerator Convert(GameState _)
@@ -471,6 +499,12 @@ namespace PactIncreasedLethality
             drozd_schema.min_engage_caliber = drozd_min_engage_caliber.Value;
             drozd_schema.min_engage_velocity = drozd_min_engage_velocity.Value;
             drozd_schema.max_engage_velocity = drozd_max_engage_velocity.Value;
+
+            if (soviet_t55a.Value && AssetUtilApi.VehicleInMission("T55A"))
+            {
+                Vehicle t80b = AssetUtilApi.LoadVanillaVehicle("T80B", temp: true);
+                soviet_crew_voice = t80b.GetComponentInChildren<CrewVoiceHandler>().gameObject;
+            }
 
             AmmoClipCodexScriptable[] clip_codex_scriptables = Resources.FindObjectsOfTypeAll<AmmoClipCodexScriptable>();
             AmmoCodexScriptable[] codex_scriptables = Resources.FindObjectsOfTypeAll<AmmoCodexScriptable>();
@@ -667,6 +701,9 @@ namespace PactIncreasedLethality
             Util.SetupFLIRShaders(t55am_kit);
 
             Transform hull_armour = t55am_kit.transform.Find("HULL/HULL PLATE/ARMOUR");
+            
+
+            
             Transform turret_armour = t55am_kit.transform.Find("TURRET/CHEEKS/ARMOUR");
             Transform lrf = t55am_lrf.transform.Find("LRF");
             Transform[] all_armour_transforms = new Transform[] { hull_armour, turret_armour };
