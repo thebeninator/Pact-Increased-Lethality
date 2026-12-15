@@ -91,7 +91,6 @@ namespace PactIncreasedLethality
 
             soviet_t55a = cfg.CreateEntry<bool>("Soviet Crew (T-55A)", false);
             soviet_t55a.Comment = "Adds Russian voice acting";
-            soviet_t55a.Description = " ";
 
 
             use_3bm25 = cfg.CreateEntry<bool>("Use 3BM25", true);
