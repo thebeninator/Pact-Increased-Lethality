@@ -56,7 +56,7 @@ namespace PactIncreasedLethality
                 corSystem.playSound(sound, Mod.audio_channel_group, true, out new_channel);
 
                 float game_vol = Mod.audio_settings_manager._previousVolume;
-                float gun_vol = interior ? game_vol * 1.1f : game_vol * 1.1f;
+                float gun_vol = game_vol;
 
                 if (!is_player_instance && !CameraManager._instance.ExteriorMode)
                 {
@@ -502,20 +502,6 @@ namespace PactIncreasedLethality
             if (!bmp1_patch.Value) return;
 
             var corSystem = FMODUnity.RuntimeManager.CoreSystem;
-
-            //for (int i = 0; i < 6; i++)
-            //{
-            //    corSystem.createSound(
-            //        Path.Combine(MelonEnvironment.ModsDirectory + "/PIL/ags17", "aavp7a1_mk19_fire_1p_0" + (i + 1) + ".ogg"), MODE._3D_IGNOREGEOMETRY, out AGS17_Sound.sounds_interior[i]);
-            //    AGS17_Sound.sounds_interior[i].set3DMinMaxDistance(300f, 550f);
-            //}
-
-            //for (int i = 0; i < 7; i++)
-            //{
-            //    corSystem.createSound(
-            //        Path.Combine(MelonEnvironment.ModsDirectory + "/PIL/ags17", "aavp7a1_mk19_fire_close_3p_0" + (i + 1) + ".ogg"), MODE._3D_INVERSETAPEREDROLLOFF, out AGS17_Sound.sounds_exterior[i]);
-            //    AGS17_Sound.sounds_exterior[i].set3DMinMaxDistance(50f, 550f);
-            //}
 
             corSystem.createSound(
                 Path.Combine(MelonEnvironment.ModsDirectory + "/PIL/ags17", "gun_ags17_interior.wav"), MODE._3D_IGNOREGEOMETRY, out AGS17_Sound.sounds_interior[0]);

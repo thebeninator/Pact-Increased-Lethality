@@ -133,6 +133,7 @@
     <Compile Include="APS\APSLauncher.cs" />
     <Compile Include="APS\InterceptionHandler.cs" />
     <Compile Include="APS\APSSchema.cs" />
+    <Compile Include="Binocs.cs" />
     <Compile Include="CustomGuidanceComputer.cs" />
     <Compile Include="APS\APS.cs" />
     <Compile Include="CustomVicUtil\CustomSpawnHandler.cs" />
