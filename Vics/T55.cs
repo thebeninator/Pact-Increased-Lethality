@@ -501,8 +501,8 @@ namespace PactIncreasedLethality
 
             if (soviet_t55a.Value && AssetUtilApi.VehicleInMission("T55A"))
             {
-                Vehicle t80b = AssetUtilApi.LoadVanillaVehicle("T80B", temp: true);
-                soviet_crew_voice = t80b.GetComponentInChildren<CrewVoiceHandler>().gameObject;
+                Vehicle t62 = AssetUtilApi.LoadVanillaVehicle("T62", temp: true);
+                soviet_crew_voice = t62.GetComponentInChildren<CrewVoiceHandler>().gameObject;
             }
 
             AmmoClipCodexScriptable[] clip_codex_scriptables = Resources.FindObjectsOfTypeAll<AmmoClipCodexScriptable>();
