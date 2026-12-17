@@ -10,27 +10,23 @@ using GHPC.Weapons;
 using MelonLoader;
 using ModUtil;
 using NWH.VehiclePhysics;
-using Reticle;
 using UnityEngine;
 
 namespace PactIncreasedLethality
 {
-    public class T64A : Module
+    public class T64B : Module
     {
         static MelonPreferences_Entry<bool> t64_patch;
         static MelonPreferences_Entry<string> engine_upr;
         static MelonPreferences_Entry<string> trans_upr;
         static MelonPreferences_Entry<string> t64_ammo_type;
         static MelonPreferences_Entry<bool> t64_random_ammo;
+        static MelonPreferences_Entry<List<string>> t64_random_ammo_pool;
         static MelonPreferences_Entry<bool> has_drozd;
-        static MelonPreferences_Entry<bool> has_lrf;
         static MelonPreferences_Entry<bool> thermals;
         static MelonPreferences_Entry<string> thermals_quality;
-        internal static MelonPreferences_Entry<bool> lead_calculator_t64;
         static MelonPreferences_Entry<bool> du_armour;
-        static MelonPreferences_Entry<bool> better_stab;
-        static MelonPreferences_Entry<bool> tpn3;
-        static MelonPreferences_Entry<List<string>> t64_random_ammo_pool;
+        static MelonPreferences_Entry<bool> zoom_snapper;
 
         public static void Config(MelonPreferences_Category cfg)
         {
@@ -42,43 +38,34 @@ namespace PactIncreasedLethality
                 "3BM46"
             };
 
-            t64_patch = cfg.CreateEntry<bool>("T-64A Patch", true);
+            t64_patch = cfg.CreateEntry<bool>("T-64B Patch", true);
             t64_patch.Description = "//////////////////////////////////////////////////////////////////////////////////////////";
-            engine_upr = cfg.CreateEntry<string>("Engine Upgrade (T-64A)", "6TD");
+           
+            engine_upr = cfg.CreateEntry<string>("Engine Upgrade (T-64B)", "6TD");
             engine_upr.Comment = "Stock, 6TD (T-80UD), Super (2000 HP)";
 
-            trans_upr = cfg.CreateEntry<string>("Transmission Upgrade (T-64A)", "Reverse");
+            trans_upr = cfg.CreateEntry<string>("Transmission Upgrade (T-64B)", "Reverse");
             trans_upr.Comment = "Stock, 6TD (T-80UD), Super (6F 6R)";
 
-            has_lrf = cfg.CreateEntry<bool>("Laser Rangefinder (T-64A)", true);
-            has_lrf.Comment = "Replaces the coincidence rangefinder with a laser rangefinder";
+            t64_ammo_type = cfg.CreateEntry<string>("AP Round (T-64B)", "3BM32");
+            t64_ammo_type.Comment = "3BM32, 3BM26 (composite optimized), 3BM42 (composite optimized), 3BM46";
+            
 
-            t64_ammo_type = cfg.CreateEntry<string>("AP Round (T-64A)", "3BM32");
-            t64_ammo_type.Description = " ";
-            t64_ammo_type.Comment = "3BM32, 3BM26 (composite optimized), 3BM42 (composite optimized)";
-
-            t64_random_ammo = cfg.CreateEntry<bool>("Random AP Round (T-64A)", false);
-            t64_random_ammo.Comment = "Randomizes ammo selection for T-64As (3BM26, 3BM32, 3BM42), 3BM46";
-            t64_random_ammo_pool = cfg.CreateEntry<List<string>>("Random AP Round Pool (T-64A)", random_ammo_pool);
+            t64_random_ammo = cfg.CreateEntry<bool>("Random AP Round (T-64B)", false);
+            t64_random_ammo_pool = cfg.CreateEntry<List<string>>("Random AP Round Pool (T-64B)", random_ammo_pool);
             t64_random_ammo_pool.Comment = "3BM26, 3BM32, 3BM42, 3BM46";
 
-            lead_calculator_t64 = cfg.CreateEntry<bool>("Lead Calculator (T-64A)", true);
-            lead_calculator_t64.Comment = "For use with the standard sight; displays a number that corresponds to the horizontal markings on the sight (LRF required)";
-            lead_calculator_t64.Description = " ";
+            thermals = cfg.CreateEntry<bool>("Has Thermals (T-64B)", false);
+            thermals.Description = " ";
+            thermals.Comment = "Replaces night vision sight with thermal sight";
+            thermals_quality = cfg.CreateEntry<string>("Thermals Quality (T-64B)", "High");
+            thermals_quality.Comment = "Low, High";
 
-            //has_drozd = cfg.CreateEntry<bool>("Drozd APS (T-64A)", false);
+            //has_drozd = cfg.CreateEntry<bool>("Drozd APS (T-64B)", false);
             //has_drozd.Comment = "Intercepts incoming projectiles; covers the frontal arc of the tank relative to where the turret is facing";
 
-            better_stab = cfg.CreateEntry<bool>("Better Stabilizer (T-64A)", true);
-            better_stab.Comment = "Less reticle blur, shake while on the move";
-
-            tpn3 = cfg.CreateEntry<bool>("TPN-3 Night Sight (T-64A)", true);
-            tpn3.Comment = "Replaces the night sight with the one found on the T-80B/T-64B";
-
-            thermals = cfg.CreateEntry<bool>("Has Thermals (T-64A)", false);
-            thermals.Comment = "Replaces night vision sight with thermal sight";
-            thermals_quality = cfg.CreateEntry<string>("Thermals Quality (T-64A)", "High");
-            thermals_quality.Comment = "Low, High";
+            zoom_snapper = cfg.CreateEntry<bool>("Quick Zoom Switch (T-64B)", true);
+            zoom_snapper.Comment = "Press middle mouse to instantly switch between low and high magnification on the daysight";
         }
 
         private static void HandleConversion(Vehicle vic)
@@ -86,48 +73,21 @@ namespace PactIncreasedLethality
             GameObject vic_go = vic.gameObject;
 
             if (vic == null) return;
-            if (vic.UniqueName != "T64A") return;
+            if (!vic.FriendlyName.Contains("T-64B")) return;
 
             WeaponSystem weapon = vic.GetComponent<WeaponsManager>().Weapons[0].Weapon;
             LoadoutManager loadout_manager = vic.GetComponent<LoadoutManager>();
+
 
             int rand = UnityEngine.Random.Range(0, Ammo_125mm.ap.Count);
             string ammo_str = t64_random_ammo.Value ? t64_random_ammo_pool.Value.ElementAt(rand) : t64_ammo_type.Value;
 
             FireControlSystem fcs = vic.GetComponentInChildren<FireControlSystem>();
             UsableOptic day_optic = Util.GetDayOptic(fcs);
+            UsableOptic night_optic = day_optic.slot.LinkedNightSight.PairedOptic;
 
-            if (better_stab.Value)
-            {
-                day_optic.slot.VibrationBlurScale = 0.05f;
-                day_optic.slot.VibrationShakeMultiplier = 0.1f;
-            }
-
-            if (tpn3.Value)
-            {
-                TPN3.Add(fcs, day_optic.slot.LinkedNightSight.PairedOptic, day_optic.slot.LinkedNightSight);
-            }
-
-            if (has_lrf.Value)
-            {
-                GameObject lase = GameObject.Instantiate(new GameObject("lase"), fcs.transform);
-
-                fcs.LaserAim = LaserAimMode.Fixed;
-                fcs.LaserOrigin = lase.transform;
-                fcs.MaxLaserRange = 4000f;
-
-                day_optic.reticleMesh.reticleSO = ReticleMesh.cachedReticles["T72"].tree;
-                day_optic.reticleMesh.reticle = ReticleMesh.cachedReticles["T72"];
-                day_optic.reticleMesh.SMR = null;
-                day_optic.reticleMesh.Load();
-
-                if (lead_calculator_t64.Value)
-                    FireControlSystem1A40.Add(fcs, day_optic, new Vector3(-308.8629f, -6.6525f, 0f));
-
-                fcs.Start();
-
-                fcs.OpticalRangefinder = null;
-            }
+            if (zoom_snapper.Value)
+                day_optic.gameObject.AddComponent<DigitalZoomSnapper>();
 
             try
             {
@@ -149,6 +109,9 @@ namespace PactIncreasedLethality
             {
                 MelonLogger.Msg("Loading default ammo for " + vic.FriendlyName);
             }
+
+            Transform canvas = vic.transform.Find("---T64A_MESH---/HULL/TURRET/Main gun/---MAIN GUN SCRIPTS---/2A46/1G42 gunner's sight/GPS/1G42 Canvas/GameObject");
+            canvas.Find("ammo text APFSDS (TMP)").gameObject.SetActive(true);
 
             if (engine_upr.Value != "Stock")
             {
@@ -217,8 +180,11 @@ namespace PactIncreasedLethality
 
             if (thermals.Value)
             {
-                PactThermal.Add(day_optic.slot.LinkedNightSight.PairedOptic, thermals_quality.Value.ToLower());
+                PactThermal.Add(night_optic, thermals_quality.Value.ToLower(), true);
                 vic.InfraredSpotlights[0].GetComponent<Light>().gameObject.SetActive(false);
+
+                night_optic.Alignment = OpticAlignment.BoresightStabilized;
+                night_optic.RotateAzimuth = true;
             }
         }
 
