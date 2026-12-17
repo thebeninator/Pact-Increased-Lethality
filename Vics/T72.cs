@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -7,6 +7,7 @@ using GHPC;
 using GHPC.Effects.Voices;
 using GHPC.Equipment;
 using GHPC.Equipment.Optics;
+using GHPC.Event;
 using GHPC.State;
 using GHPC.Utility;
 using GHPC.Vehicle;
@@ -72,7 +73,15 @@ namespace PactIncreasedLethality
         static MelonPreferences_Entry<List<string>> empty_ammo_t72m;
         static MelonPreferences_Entry<List<string>> empty_ammo_t72m1;
 
-        static MelonPreferences_Entry<bool> super_engine;
+        // static MelonPreferences_Entry<bool> super_engine; DEPRECATED
+
+        static MelonPreferences_Entry<string> engine_uprM1;
+
+        static MelonPreferences_Entry<string> trans_uprM1;
+
+        static MelonPreferences_Entry<string> engine_uprM;
+
+        static MelonPreferences_Entry<string> trans_uprM;
 
         static MelonPreferences_Entry<bool> better_stab;
 
@@ -148,6 +157,7 @@ namespace PactIncreasedLethality
 
             t72m_atgm_type = cfg.CreateEntry<string>("GLATGM (T-72M)", "None");
             t72m_atgm_type.Comment = "None, 9M119, 9M119M1";
+
             t72m1_atgm_type = cfg.CreateEntry<string>("GLATGM (T-72M1)", "None");
 
             tpn3_t72m = cfg.CreateEntry<bool>("TPN-3 Night Sight (T-72)", false);
@@ -211,9 +221,18 @@ namespace PactIncreasedLethality
             t72m_super_composite_cheeks.Comment = "ultra thick";
             t72m1_super_composite_cheeks = cfg.CreateEntry<bool>("Super Composite Cheeks (T-72M1)", true);
 
-            super_engine = cfg.CreateEntry<bool>("Super Engine/Transmission (T-72)", false);
-            super_engine.Comment = "vrrrrrrrrrrooooooooom";
-            super_engine.Description = " ";
+            engine_uprM1 = cfg.CreateEntry<string>("Engine (T-72M1)", "V-84");
+            engine_uprM1.Comment = "V-46 (Stock/T72A), V-84 (T72B), V-92S2 (T72B3), V-92S2F (T-72B3M), Super (2000 HP)";
+
+            trans_uprM1 = cfg.CreateEntry<string>("Transmission (T-72M1)", "Stock");
+            trans_uprM1.Comment = "Stock, Reverse (Extra Reverse Gear), Super (4F 4R)";
+
+            engine_uprM = cfg.CreateEntry<string>("Engine (T-72M)", "Stock");
+            engine_uprM.Comment = "V-46 (Stock/T72A), V-84 (T72B), V-92S2 (T72B3), V-92S2F (T-72B3M), Super (2000 HP)";
+
+            trans_uprM = cfg.CreateEntry<string>("Transmission (T-72M)", "Stock");
+            trans_uprM.Comment = "Stock, Reverse (Extra Reverse Gear), Super (6F 6R)";
+
 
             better_stab = cfg.CreateEntry<bool>("Better Stabilizer (T-72)", true);
             better_stab.Comment = "Less reticle blur, shake while on the move";
@@ -414,24 +433,161 @@ namespace PactIncreasedLethality
             {
                 BOM.Add(day_optic.transform);
             }
+            // engine upgrades
 
-            if (super_engine.Value)
+            if (engine_uprM1.Value != "V-46" && is_t72m1)
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
+                Engine engine = this_vic_controller.engine;
                 NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
 
-                Util.ShallowCopy(this_vic_controller.engine, SharedAssets.abrams_vic_controller.engine);
-                Util.ShallowCopy(this_vic_controller.transmission, SharedAssets.abrams_vic_controller.transmission);
-
-                this_vic_controller.engine.vc = vic_go.GetComponent<VehicleController>();
-                this_vic_controller.transmission.vc = vic_go.GetComponent<VehicleController>();
                 this_vic_controller.engine.Initialize(this_vic_controller);
                 this_vic_controller.engine.Start();
-                this_vic_controller.transmission.Initialize(this_vic_controller);
 
-                chassis._maxForwardSpeed = 22f;
-                chassis._maxReverseSpeed = 2.0f;
-                chassis._originalEnginePower = 1400.99f;
+                if (engine_uprM1.Value == "V-84")
+                {
+                    engine.maxPower = 860;
+                    chassis._originalEnginePower = 860;
+                    engine.forcedInduction.maxPowerGainMultiplier = 0.31f;
+                    engine.throttleSmoothing = 0.55f;
+                }
+                if (engine_uprM1.Value == "V-92S2")
+                {
+                    engine.maxPower = 1000;
+                    chassis._originalEnginePower = 1000;
+                    engine.forcedInduction.maxPowerGainMultiplier = 0.38f;
+                    engine.throttleSmoothing = 0.49f;
+                }
+                if (engine_uprM1.Value == "V-92S2F")
+                {
+                    engine.maxPower = 1100;
+                    chassis._originalEnginePower = 1100;
+                    engine.forcedInduction.maxPowerGainMultiplier = 0.41f;
+                    engine.throttleSmoothing = 0.47f;
+                }
+                if (engine_uprM1.Value == "Super")
+                {
+                    engine.maxPower = 2000;
+                    chassis._originalEnginePower = 2000;
+                    engine.forcedInduction.maxPowerGainMultiplier = 0.58f;
+                    engine.throttleSmoothing = 0.33f;
+                }
+            }
+            //
+            if (engine_uprM.Value != "V-46" && is_t72m)
+            {
+                VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
+                Engine engine = this_vic_controller.engine;
+                NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
+
+                this_vic_controller.engine.Initialize(this_vic_controller);
+                this_vic_controller.engine.Start();
+
+                if (engine_uprM.Value == "V-84")
+                {
+                    engine.maxPower = 860;
+                    engine.forcedInduction.maxPowerGainMultiplier = 0.31f;
+                    chassis._originalEnginePower = 860;
+                    engine.throttleSmoothing = 0.55f;
+                    engine.maxRpmChange = 1050;
+                }
+                if (engine_uprM.Value == "V-92S2")
+                {
+                    engine.maxPower = 1000;
+                    engine.forcedInduction.maxPowerGainMultiplier = 0.38f;
+                    chassis._originalEnginePower = 1000;
+                    engine.throttleSmoothing = 0.49f;
+                    engine.maxRpmChange = 1100;
+                }
+                if (engine_uprM.Value == "V-92S2F")
+                {
+                    engine.maxPower = 1100;
+                    engine.forcedInduction.maxPowerGainMultiplier = 0.41f;
+                    chassis._originalEnginePower = 1100;
+                    engine.throttleSmoothing = 0.47f;
+                    engine.maxRpmChange = 1150;
+                }
+                if (engine_uprM.Value == "Super")
+                {
+                    engine.maxPower = 2000;
+                    chassis._originalEnginePower = 2000;
+                    engine.forcedInduction.maxPowerGainMultiplier = 0.58f;
+                    engine.throttleSmoothing = 0.33f;
+                    engine.maxRpmChange = 1500;
+                   
+                }
+            }
+            // transmission upgrades
+
+            // stock gearings: -14.73, 0, 8.173, 4.4, 3.485, 2.787, 2.027, 1.467, 1
+            if (trans_uprM1.Value != "Stock" && is_t72m1)
+            {
+                VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
+                Transmission trans = this_vic_controller.transmission;
+                NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
+                CruiseControl cc = this_vic_controller.drivingAssists.cruiseControl;
+                chassis.Start();
+
+                trans.Initialize(this_vic_controller);
+
+                if (trans_uprM1.Value == "Reverse")
+                {
+                    trans.reverseGears = new List<float> {-2.787f , -8.173f};
+                    trans.gears = new List<float> { -2.787f, -8.173f, 0, 8.173f, 4.4f, 3.485f, 2.787f, 2.027f, 1.467f, 1f };
+                    chassis._maxReverseSpeed = 30f;
+                    trans.reverseThrottleLimit = 1;
+                    cc.overspeedBrakeIntensity = 0.65f;
+
+                }
+                if (trans_uprM1.Value == "Super")
+                {
+                    trans.forwardGears = new List<float> { 6.173f, 4.5f ,2.787f, 1.98f, 1.35f, 1f};
+                    trans.reverseGears = new List<float> { -1f, -1.35f, -1.98f,-2.787f, -4.5f ,-6.173f };
+                    trans.forwardThrottleLimits = new List<float> { 0.85f, 0.95f, 1, 1, 1, 1 };
+                    trans.gears = new List<float> { -1f, -1.35f, -1.98f, -2.787f, -4.5f, -6.173f, 0, 6.173f, 4.5f, 2.787f, 1.98f, 1.35f, 1f };
+                    trans.reverseThrottleLimit = 1;
+                    chassis._maxReverseSpeed = 70f;
+                    chassis._maxForwardSpeed = 25f;
+                    trans.shiftDuration = 0.105f;
+                    trans.shiftDurationRandomness = 0.05f;
+                    trans.postShiftBan = 1;
+                    cc.overspeedBrakeIntensity = 0.85f; // For some reason, the brake intensity also limits the reverse gear's throttle. Probably an oversight
+                    trans.transmissionType = Transmission.TransmissionType.Automatic;
+                }
+            }
+            //
+            if (trans_uprM.Value != "Stock" && is_t72m)
+            {
+                VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
+                Transmission trans = this_vic_controller.transmission;
+                NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
+                CruiseControl cc = this_vic_controller.drivingAssists.cruiseControl;
+
+                trans.Initialize(this_vic_controller);
+                if (trans_uprM.Value == "Reverse")
+                {
+                    trans.reverseGears = new List<float> { -2.787f, -8.173f };
+                    trans.gears = new List<float> { -2.787f, -8.173f, 0, 8.173f, 4.4f, 3.485f, 2.787f, 2.027f, 1.467f, 1f };
+                    chassis._maxReverseSpeed = 30f;
+                    trans.reverseThrottleLimit = 1;
+                    cc.overspeedBrakeIntensity = 0.65f;
+
+                }
+                if (trans_uprM.Value == "Super")
+                {
+                    trans.forwardGears = new List<float> { 6.173f, 4.5f, 2.787f, 1.35f, 1f, 0.65f };
+                    trans.reverseGears = new List<float> { -0.65f, -1f, -1.35f, -2.787f, -4.5f, -6.173f };
+                    trans.forwardThrottleLimits = new List<float> { 0.85f, 0.95f, 1, 1, 1, 1 };
+                    trans.gears = new List<float> { -0.65f, -1f, -1.35f, -2.787f, -4.5f, -6.173f, 0, 6.173f, 4.5f, 2.787f, 1.35f, 1f, 0.65f };
+                    trans.reverseThrottleLimit = 1;
+                    chassis._maxReverseSpeed = 70f;
+                    chassis._maxForwardSpeed = 25f;
+                    trans.shiftDuration = 0.105f;
+                    trans.shiftDurationRandomness = 0.05f;
+                    trans.postShiftBan = 1;
+                    cc.overspeedBrakeIntensity = 0.85f;
+                    trans.transmissionType = Transmission.TransmissionType.Automatic;
+                }
             }
 
             if (
