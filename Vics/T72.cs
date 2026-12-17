@@ -254,6 +254,10 @@ namespace PactIncreasedLethality
             bool has_k5 = (k5_t72m1.Value && is_t72m1) || (k5_t72m.Value && is_t72m);
             bool has_k1 = (era_t72m1.Value && is_t72m1) || (era_t72m.Value && is_t72m);
             has_k1 = has_k1 && !has_k5;
+            string engine_m = engine_uprM.Value;
+            string engine_m1 = engine_uprM1.Value;
+            string trans_m = trans_uprM.Value;
+            string trans_m1 = trans_uprM1.Value;
             bool has_reflective_plates = (t72m1_super_composite_cheeks.Value && is_t72m1) || (t72m_super_composite_cheeks.Value && is_t72m);
             bool has_sosna = (super_fcs_t72m1.Value && is_t72m1) || (super_fcs_t72m.Value && is_t72m);
             bool is_soviet = (soviet_t72m1.Value && is_t72m1) || (soviet_t72m.Value && is_t72m);
@@ -435,7 +439,7 @@ namespace PactIncreasedLethality
             }
             // engine upgrades
 
-            if (engine_uprM1.Value != "V-46" && is_t72m1)
+            if (engine_m1 != "V-46" && is_t72m1 || engine_m != "V-46" && is_t72m)
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
                 Engine engine = this_vic_controller.engine;
@@ -444,28 +448,28 @@ namespace PactIncreasedLethality
                 this_vic_controller.engine.Initialize(this_vic_controller);
                 this_vic_controller.engine.Start();
 
-                if (engine_uprM1.Value == "V-84")
+                if (engine_m1 == "V-84" && is_t72m1 || engine_m == "V-84" && is_t72m)
                 {
                     engine.maxPower = 860;
                     chassis._originalEnginePower = 860;
                     engine.forcedInduction.maxPowerGainMultiplier = 0.31f;
                     engine.throttleSmoothing = 0.55f;
                 }
-                if (engine_uprM1.Value == "V-92S2")
+                if (engine_m1 == "V-92S2" && is_t72m1 || engine_m == "V-92S2" && is_t72m)
                 {
                     engine.maxPower = 1000;
                     chassis._originalEnginePower = 1000;
                     engine.forcedInduction.maxPowerGainMultiplier = 0.38f;
                     engine.throttleSmoothing = 0.49f;
                 }
-                if (engine_uprM1.Value == "V-92S2F")
+                if (engine_m1 == "V-92S2F" && is_t72m1 || engine_m == "V-92S2F" && is_t72m)
                 {
                     engine.maxPower = 1100;
                     chassis._originalEnginePower = 1100;
                     engine.forcedInduction.maxPowerGainMultiplier = 0.41f;
                     engine.throttleSmoothing = 0.47f;
                 }
-                if (engine_uprM1.Value == "Super")
+                if (engine_m1 == "Super" && is_t72m1 || engine_m == "Super" && is_t72m)
                 {
                     engine.maxPower = 2000;
                     chassis._originalEnginePower = 2000;
@@ -474,53 +478,10 @@ namespace PactIncreasedLethality
                 }
             }
             //
-            if (engine_uprM.Value != "V-46" && is_t72m)
-            {
-                VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
-                Engine engine = this_vic_controller.engine;
-                NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
 
-                this_vic_controller.engine.Initialize(this_vic_controller);
-                this_vic_controller.engine.Start();
-
-                if (engine_uprM.Value == "V-84")
-                {
-                    engine.maxPower = 860;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.31f;
-                    chassis._originalEnginePower = 860;
-                    engine.throttleSmoothing = 0.55f;
-                    engine.maxRpmChange = 1050;
-                }
-                if (engine_uprM.Value == "V-92S2")
-                {
-                    engine.maxPower = 1000;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.38f;
-                    chassis._originalEnginePower = 1000;
-                    engine.throttleSmoothing = 0.49f;
-                    engine.maxRpmChange = 1100;
-                }
-                if (engine_uprM.Value == "V-92S2F")
-                {
-                    engine.maxPower = 1100;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.41f;
-                    chassis._originalEnginePower = 1100;
-                    engine.throttleSmoothing = 0.47f;
-                    engine.maxRpmChange = 1150;
-                }
-                if (engine_uprM.Value == "Super")
-                {
-                    engine.maxPower = 2000;
-                    chassis._originalEnginePower = 2000;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.58f;
-                    engine.throttleSmoothing = 0.33f;
-                    engine.maxRpmChange = 1500;
-                   
-                }
-            }
             // transmission upgrades
-
             // stock gearings: -14.73, 0, 8.173, 4.4, 3.485, 2.787, 2.027, 1.467, 1
-            if (trans_uprM1.Value != "Stock" && is_t72m1)
+            if (trans_m1 != "Stock" && is_t72m1 || trans_m != "Stock" && is_t72m)
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
                 Transmission trans = this_vic_controller.transmission;
@@ -530,7 +491,7 @@ namespace PactIncreasedLethality
 
                 trans.Initialize(this_vic_controller);
 
-                if (trans_uprM1.Value == "Reverse")
+                if (trans_m1 == "Reverse" && is_t72m1 || trans_m == "Reverse" && is_t72m)
                 {
                     trans.reverseGears = new List<float> {-2.787f , -8.173f};
                     trans.gears = new List<float> { -2.787f, -8.173f, 0, 8.173f, 4.4f, 3.485f, 2.787f, 2.027f, 1.467f, 1f };
@@ -539,7 +500,7 @@ namespace PactIncreasedLethality
                     cc.overspeedBrakeIntensity = 0.65f;
 
                 }
-                if (trans_uprM1.Value == "Super")
+                if (trans_m1 == "Super" && is_t72m1 || trans_m == "Super" && is_t72m)
                 {
                     trans.forwardGears = new List<float> { 6.173f, 4.5f ,2.787f, 1.98f, 1.35f, 1f};
                     trans.reverseGears = new List<float> { -1f, -1.35f, -1.98f,-2.787f, -4.5f ,-6.173f };
@@ -556,39 +517,6 @@ namespace PactIncreasedLethality
                 }
             }
             //
-            if (trans_uprM.Value != "Stock" && is_t72m)
-            {
-                VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
-                Transmission trans = this_vic_controller.transmission;
-                NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
-                CruiseControl cc = this_vic_controller.drivingAssists.cruiseControl;
-
-                trans.Initialize(this_vic_controller);
-                if (trans_uprM.Value == "Reverse")
-                {
-                    trans.reverseGears = new List<float> { -2.787f, -8.173f };
-                    trans.gears = new List<float> { -2.787f, -8.173f, 0, 8.173f, 4.4f, 3.485f, 2.787f, 2.027f, 1.467f, 1f };
-                    chassis._maxReverseSpeed = 30f;
-                    trans.reverseThrottleLimit = 1;
-                    cc.overspeedBrakeIntensity = 0.65f;
-
-                }
-                if (trans_uprM.Value == "Super")
-                {
-                    trans.forwardGears = new List<float> { 6.173f, 4.5f, 2.787f, 1.35f, 1f, 0.65f };
-                    trans.reverseGears = new List<float> { -0.65f, -1f, -1.35f, -2.787f, -4.5f, -6.173f };
-                    trans.forwardThrottleLimits = new List<float> { 0.85f, 0.95f, 1, 1, 1, 1 };
-                    trans.gears = new List<float> { -0.65f, -1f, -1.35f, -2.787f, -4.5f, -6.173f, 0, 6.173f, 4.5f, 2.787f, 1.35f, 1f, 0.65f };
-                    trans.reverseThrottleLimit = 1;
-                    chassis._maxReverseSpeed = 70f;
-                    chassis._maxForwardSpeed = 25f;
-                    trans.shiftDuration = 0.105f;
-                    trans.shiftDurationRandomness = 0.05f;
-                    trans.postShiftBan = 1;
-                    cc.overspeedBrakeIntensity = 0.85f;
-                    trans.transmissionType = Transmission.TransmissionType.Automatic;
-                }
-            }
 
             if (
                 (!super_fcs_t72m.Value && lead_calculator_t72m.Value && is_t72m) ||
