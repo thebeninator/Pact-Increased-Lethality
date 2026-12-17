@@ -79,6 +79,8 @@ namespace PactIncreasedLethality
                     original_reticle_mesh.gameObject.SetActive(true);
                     atgm_reticle_mesh.gameObject.SetActive(false);
 
+                    optic.reticleMesh.SetRange(ammo_type, fcs.CurrentRange);
+
                     Mod.camera_manager.ZoomChanged();
                     was_missile = false;
                 }

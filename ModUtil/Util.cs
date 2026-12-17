@@ -5,6 +5,7 @@ using GHPC;
 using GHPC.Effects;
 using GHPC.Equipment.Optics;
 using GHPC.Thermals;
+using GHPC.Weaponry;
 using GHPC.Weapons;
 using UnityEngine;
 
