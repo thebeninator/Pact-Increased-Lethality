@@ -77,7 +77,8 @@ namespace PactIncreasedLethality
 
             WeaponSystem weapon = vic.GetComponent<WeaponsManager>().Weapons[0].Weapon;
             LoadoutManager loadout_manager = vic.GetComponent<LoadoutManager>();
-
+            string cfg_trans = trans_upr.Value;
+            string cfg_engine = engine_upr.Value;
 
             int rand = UnityEngine.Random.Range(0, Ammo_125mm.ap.Count);
             string ammo_str = t64_random_ammo.Value ? t64_random_ammo_pool.Value.ElementAt(rand) : t64_ammo_type.Value;
@@ -113,7 +114,7 @@ namespace PactIncreasedLethality
             Transform canvas = vic.transform.Find("---T64A_MESH---/HULL/TURRET/Main gun/---MAIN GUN SCRIPTS---/2A46/1G42 gunner's sight/GPS/1G42 Canvas/GameObject");
             canvas.Find("ammo text APFSDS (TMP)").gameObject.SetActive(true);
 
-            if (engine_upr.Value != "Stock")
+            if (cfg_engine != "Stock")
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
                 Engine engine = this_vic_controller.engine;
@@ -122,7 +123,7 @@ namespace PactIncreasedLethality
                 this_vic_controller.engine.Initialize(this_vic_controller);
                 this_vic_controller.engine.Start();
 
-                if (engine_upr.Value == "6TD")
+                if (cfg_engine == "6TD")
                 {
                     engine.maxPower = 1000;
                     engine.forcedInduction.maxPowerGainMultiplier = 0.38f;
@@ -130,7 +131,7 @@ namespace PactIncreasedLethality
                     engine.throttleSmoothing = 0.49f;
                     engine.maxRpmChange = 1100;
                 }
-                if (engine_upr.Value == "Super")
+                if (cfg_engine == "Super")
                 {
                     engine.maxPower = 2000;
                     chassis._originalEnginePower = 2000;
@@ -140,7 +141,7 @@ namespace PactIncreasedLethality
 
                 }
             }
-            if (trans_upr.Value != "Stock")
+            if (cfg_trans != "Stock")
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
                 Transmission trans = this_vic_controller.transmission;
@@ -150,7 +151,7 @@ namespace PactIncreasedLethality
 
                 trans.Initialize(this_vic_controller);
 
-                if (trans_upr.Value == "Reverse")
+                if (cfg_trans == "Reverse")
                 {
                     trans.reverseGears = new List<float> { -2.787f, -8.173f };
                     trans.gears = new List<float> { -2.787f, -8.173f, 0, 8.173f, 4.4f, 3.485f, 2.787f, 2.027f, 1.467f, 1f };
@@ -159,7 +160,7 @@ namespace PactIncreasedLethality
                     cc.overspeedBrakeIntensity = 0.65f;
 
                 }
-                if (trans_upr.Value == "Super")
+                if (cfg_trans == "Super")
                 {
                     trans.forwardGears = new List<float> { 6.173f, 4.5f, 2.787f, 1.98f, 1.35f, 1f };
                     trans.reverseGears = new List<float> { -1f, -1.35f, -1.98f, -2.787f, -4.5f, -6.173f };
