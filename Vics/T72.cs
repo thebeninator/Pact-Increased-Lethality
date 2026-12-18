@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -7,6 +7,7 @@ using GHPC;
 using GHPC.Effects.Voices;
 using GHPC.Equipment;
 using GHPC.Equipment.Optics;
+using GHPC.Event;
 using GHPC.State;
 using GHPC.Utility;
 using GHPC.Vehicle;
@@ -72,7 +73,15 @@ namespace PactIncreasedLethality
         static MelonPreferences_Entry<List<string>> empty_ammo_t72m;
         static MelonPreferences_Entry<List<string>> empty_ammo_t72m1;
 
-        static MelonPreferences_Entry<bool> super_engine;
+        // static MelonPreferences_Entry<bool> super_engine; DEPRECATED
+
+        static MelonPreferences_Entry<string> engine_uprM1;
+
+        static MelonPreferences_Entry<string> trans_uprM1;
+
+        static MelonPreferences_Entry<string> engine_uprM;
+
+        static MelonPreferences_Entry<string> trans_uprM;
 
         static MelonPreferences_Entry<bool> better_stab;
 
@@ -148,6 +157,7 @@ namespace PactIncreasedLethality
 
             t72m_atgm_type = cfg.CreateEntry<string>("GLATGM (T-72M)", "None");
             t72m_atgm_type.Comment = "None, 9M119, 9M119M1";
+
             t72m1_atgm_type = cfg.CreateEntry<string>("GLATGM (T-72M1)", "None");
 
             tpn3_t72m = cfg.CreateEntry<bool>("TPN-3 Night Sight (T-72)", false);
@@ -211,9 +221,18 @@ namespace PactIncreasedLethality
             t72m_super_composite_cheeks.Comment = "ultra thick";
             t72m1_super_composite_cheeks = cfg.CreateEntry<bool>("Super Composite Cheeks (T-72M1)", true);
 
-            super_engine = cfg.CreateEntry<bool>("Super Engine/Transmission (T-72)", false);
-            super_engine.Comment = "vrrrrrrrrrrooooooooom";
-            super_engine.Description = " ";
+            engine_uprM1 = cfg.CreateEntry<string>("Engine (T-72M1)", "V-84");
+            engine_uprM1.Comment = "V-46 (Stock/T72A), V-84 (T72B), V-92S2 (T72B3), V-92S2F (T-72B3M), Super (2000 HP)";
+
+            trans_uprM1 = cfg.CreateEntry<string>("Transmission (T-72M1)", "Stock");
+            trans_uprM1.Comment = "Stock, Reverse (Extra Reverse Gear), Super (4F 4R)";
+
+            engine_uprM = cfg.CreateEntry<string>("Engine (T-72M)", "Stock");
+            engine_uprM.Comment = "V-46 (Stock/T72A), V-84 (T72B), V-92S2 (T72B3), V-92S2F (T-72B3M), Super (2000 HP)";
+
+            trans_uprM = cfg.CreateEntry<string>("Transmission (T-72M)", "Stock");
+            trans_uprM.Comment = "Stock, Reverse (Extra Reverse Gear), Super (6F 6R)";
+
 
             better_stab = cfg.CreateEntry<bool>("Better Stabilizer (T-72)", true);
             better_stab.Comment = "Less reticle blur, shake while on the move";
@@ -235,6 +254,12 @@ namespace PactIncreasedLethality
             bool has_k5 = (k5_t72m1.Value && is_t72m1) || (k5_t72m.Value && is_t72m);
             bool has_k1 = (era_t72m1.Value && is_t72m1) || (era_t72m.Value && is_t72m);
             has_k1 = has_k1 && !has_k5;
+            string engine_m = engine_uprM.Value;
+            string engine_m1 = engine_uprM1.Value;
+            string cfg_engine = is_t72m1 ? engine_m1: engine_m;
+            string trans_m = trans_uprM.Value;
+            string trans_m1 = trans_uprM1.Value;
+            string cfg_trans = is_t72m1 ? trans_m1 : trans_m;
             bool has_reflective_plates = (t72m1_super_composite_cheeks.Value && is_t72m1) || (t72m_super_composite_cheeks.Value && is_t72m);
             bool has_sosna = (super_fcs_t72m1.Value && is_t72m1) || (super_fcs_t72m.Value && is_t72m);
             bool is_soviet = (soviet_t72m1.Value && is_t72m1) || (soviet_t72m.Value && is_t72m);
@@ -414,25 +439,48 @@ namespace PactIncreasedLethality
             {
                 BOM.Add(day_optic.transform);
             }
+            // engine upgrades
 
-            if (super_engine.Value)
+            if (cfg_engine != "V-46")
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
+                Engine engine = this_vic_controller.engine;
                 NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
 
-                Util.ShallowCopy(this_vic_controller.engine, SharedAssets.abrams_vic_controller.engine);
-                Util.ShallowCopy(this_vic_controller.transmission, SharedAssets.abrams_vic_controller.transmission);
-
-                this_vic_controller.engine.vc = vic_go.GetComponent<VehicleController>();
-                this_vic_controller.transmission.vc = vic_go.GetComponent<VehicleController>();
                 this_vic_controller.engine.Initialize(this_vic_controller);
                 this_vic_controller.engine.Start();
-                this_vic_controller.transmission.Initialize(this_vic_controller);
+                Engines.Engine replacement_engine = Engines.T72Engines[cfg_engine];
 
-                chassis._maxForwardSpeed = 22f;
-                chassis._maxReverseSpeed = 2.0f;
-                chassis._originalEnginePower = 1400.99f;
+                chassis._originalEnginePower = replacement_engine.MaxPower;
+                engine.maxPower = replacement_engine.MaxPower;
+                engine.forcedInduction.useForcedInduction = replacement_engine.Turbocharged;
+
             }
+            //
+
+            // transmission upgrades
+            // stock gearings: -14.73, 0, 8.173, 4.4, 3.485, 2.787, 2.027, 1.467, 1
+            if (cfg_trans != "Stock")
+            {
+                VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
+                Transmission trans = this_vic_controller.transmission;
+                NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
+                CruiseControl cc = this_vic_controller.drivingAssists.cruiseControl;
+                chassis.Start();
+
+                trans.Initialize(this_vic_controller);
+
+                Transmissions.Trans reptrans = Transmissions.T72Transmissions[cfg_trans];
+
+                trans.reverseGears = reptrans.ReverseGears;
+                trans.forwardGears = reptrans.ForwardGears;
+                trans.gears = reptrans.Gears;
+                trans.reverseThrottleLimit = reptrans.ReverseThrottleLimit;
+                chassis._maxForwardSpeed = reptrans.MaxForwardSpeed;
+                chassis._maxReverseSpeed = reptrans.MaxReverseSpeed;
+                cc.overspeedBrakeIntensity = reptrans.overspeedBrakeIntensity;
+            }
+            //
 
             if (
                 (!super_fcs_t72m.Value && lead_calculator_t72m.Value && is_t72m) ||

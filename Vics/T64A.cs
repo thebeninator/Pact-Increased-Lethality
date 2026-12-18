@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +18,8 @@ namespace PactIncreasedLethality
     public class T64A : Module
     {
         static MelonPreferences_Entry<bool> t64_patch;
-        static MelonPreferences_Entry<bool> super_engine;
+        static MelonPreferences_Entry<string> engine_upr;
+        static MelonPreferences_Entry<string> trans_upr;
         static MelonPreferences_Entry<string> t64_ammo_type;
         static MelonPreferences_Entry<bool> t64_random_ammo;
         static MelonPreferences_Entry<bool> has_drozd;
@@ -43,8 +44,11 @@ namespace PactIncreasedLethality
 
             t64_patch = cfg.CreateEntry<bool>("T-64A Patch", true);
             t64_patch.Description = "//////////////////////////////////////////////////////////////////////////////////////////";
-            super_engine = cfg.CreateEntry<bool>("Super Engine/Transmission (T-64A)", true);
-            super_engine.Comment = "vrrrrrrrrrrooooooooom";
+            engine_upr = cfg.CreateEntry<string>("Engine Upgrade (T-64A)", "6TD");
+            engine_upr.Comment = "Stock, 6TD (T-80UD), Super (2000 HP)";
+
+            trans_upr = cfg.CreateEntry<string>("Transmission Upgrade (T-64A)", "Reverse");
+            trans_upr.Comment = "Stock, 6TD (T-80UD), Super (6F 6R)";
 
             has_lrf = cfg.CreateEntry<bool>("Laser Rangefinder (T-64A)", true);
             has_lrf.Comment = "Replaces the coincidence rangefinder with a laser rangefinder";
@@ -86,7 +90,8 @@ namespace PactIncreasedLethality
 
             WeaponSystem weapon = vic.GetComponent<WeaponsManager>().Weapons[0].Weapon;
             LoadoutManager loadout_manager = vic.GetComponent<LoadoutManager>();
-
+            string cfg_trans = trans_upr.Value;
+            string cfg_engine = engine_upr.Value;
             int rand = UnityEngine.Random.Range(0, Ammo_125mm.ap.Count);
             string ammo_str = t64_random_ammo.Value ? t64_random_ammo_pool.Value.ElementAt(rand) : t64_ammo_type.Value;
 
@@ -145,24 +150,41 @@ namespace PactIncreasedLethality
             {
                 MelonLogger.Msg("Loading default ammo for " + vic.FriendlyName);
             }
-
-            if (super_engine.Value)
+            // engine //
+            if (cfg_engine != "Stock")
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
+                Engine engine = this_vic_controller.engine;
                 NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
 
-                Util.ShallowCopy(this_vic_controller.engine, SharedAssets.abrams_vic_controller.engine);
-                Util.ShallowCopy(this_vic_controller.transmission, SharedAssets.abrams_vic_controller.transmission);
-
-                this_vic_controller.engine.vc = vic_go.GetComponent<VehicleController>();
-                this_vic_controller.transmission.vc = vic_go.GetComponent<VehicleController>();
                 this_vic_controller.engine.Initialize(this_vic_controller);
                 this_vic_controller.engine.Start();
-                this_vic_controller.transmission.Initialize(this_vic_controller);
+                Engines.Engine replacement_engine = Engines.T64Engines[cfg_engine];
 
-                chassis._maxForwardSpeed = 22f;
-                chassis._maxReverseSpeed = 15.176f;
-                chassis._originalEnginePower = 1430.99f;
+                chassis._originalEnginePower = replacement_engine.MaxPower;
+                engine.maxPower = replacement_engine.MaxPower;
+                engine.forcedInduction.useForcedInduction = replacement_engine.Turbocharged;
+            }
+            // transmission //
+            if (cfg_trans != "Stock")
+            {
+                VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
+                Transmission trans = this_vic_controller.transmission;
+                NwhChassis chassis = vic_go.GetComponent<NwhChassis>();
+                CruiseControl cc = this_vic_controller.drivingAssists.cruiseControl;
+                chassis.Start();
+
+                trans.Initialize(this_vic_controller);
+
+                Transmissions.Trans reptrans = Transmissions.T72Transmissions[cfg_trans];
+
+                trans.reverseGears = reptrans.ReverseGears;
+                trans.forwardGears = reptrans.ForwardGears;
+                trans.gears = reptrans.Gears;
+                trans.reverseThrottleLimit = reptrans.ReverseThrottleLimit;
+                chassis._maxForwardSpeed = reptrans.MaxForwardSpeed;
+                chassis._maxReverseSpeed = reptrans.MaxReverseSpeed;
+                cc.overspeedBrakeIntensity = reptrans.overspeedBrakeIntensity;
             }
 
             vic.AimablePlatforms[3].transform.Find("optic cover parent").gameObject.SetActive(false);
