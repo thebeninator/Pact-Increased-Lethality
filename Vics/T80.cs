@@ -187,31 +187,15 @@ namespace PactIncreasedLethality
                 chassis.Start();
 
                 trans.Initialize(this_vic_controller);
+                Transmissions.Trans reptrans = Transmissions.T80Transmissions[cfg_trans];
 
-                if (cfg_trans == "Reverse")
-                {
-                    trans.reverseGears = new List<float> { -2.787f, -6.36f };
-                    trans.gears = new List<float> { -2.787f, -6.36f, 0, 4.38f, 2.16f, 1.46f, 1f};
-                    chassis._maxReverseSpeed = 30f;
-                    trans.reverseThrottleLimit = 1;
-                    cc.overspeedBrakeIntensity = 0.65f;
-
-                }
-                if (cfg_trans == "Super")
-                {
-                    trans.forwardGears = new List<float> { 4.38f, 2.16f, 1.46f, 1f, 0.85f};
-                    trans.reverseGears = new List<float> { -0.85f, -1f, -1.46f, -2.16f, -4.38f};
-                    trans.forwardThrottleLimits = new List<float> { 0.85f, 0.95f, 1, 1, 1, 1 };
-                    trans.gears = new List<float> {-0.85f, -1f, -1.46f, -2.16f, -4.38f, 0, 4.38f, 2.16f, 1.46f, 1f, 0.85f};
-                    trans.reverseThrottleLimit = 1;
-                    chassis._maxReverseSpeed = 70f;
-                    chassis._maxForwardSpeed = 25f;
-                    trans.shiftDuration = 0.105f;
-                    trans.shiftDurationRandomness = 0.05f;
-                    trans.postShiftBan = 1;
-                    cc.overspeedBrakeIntensity = 0.85f;
-                    trans.transmissionType = Transmission.TransmissionType.Automatic;
-                }
+                trans.reverseGears = reptrans.ReverseGears;
+                trans.forwardGears = reptrans.ForwardGears;
+                trans.gears = reptrans.Gears;
+                trans.reverseThrottleLimit = reptrans.ReverseThrottleLimit;
+                chassis._maxForwardSpeed = reptrans.MaxForwardSpeed;
+                chassis._maxReverseSpeed = reptrans.MaxReverseSpeed;
+                cc.overspeedBrakeIntensity = reptrans.overspeedBrakeIntensity;
             }
             if (cfg_engine != "Stock")
             {
@@ -221,24 +205,12 @@ namespace PactIncreasedLethality
 
                 this_vic_controller.engine.Initialize(this_vic_controller);
                 this_vic_controller.engine.Start();
+                Engines.Engine replacement_engine = Engines.T80Engines[cfg_engine];
 
-                if (cfg_engine == "GTD1250")
-                {
-                    engine.maxPower = 1250;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.38f;
-                    chassis._originalEnginePower = 1250;
-                    engine.throttleSmoothing = 0.49f;
-                    engine.maxRpmChange = 1100;
-                }
-                if (cfg_engine == "Super")
-                {
-                    engine.maxPower = 2000;
-                    chassis._originalEnginePower = 2000;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.58f;
-                    engine.throttleSmoothing = 0.33f;
-                    engine.maxRpmChange = 1700;
+                chassis._originalEnginePower = replacement_engine.MaxPower;
+                engine.maxPower = replacement_engine.MaxPower;
+                engine.forcedInduction.useForcedInduction = replacement_engine.Turbocharged;
 
-                }
             }
 
 
