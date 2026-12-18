@@ -256,8 +256,10 @@ namespace PactIncreasedLethality
             has_k1 = has_k1 && !has_k5;
             string engine_m = engine_uprM.Value;
             string engine_m1 = engine_uprM1.Value;
+            string cfg_engine = is_t72m1 ? engine_m1: engine_m;
             string trans_m = trans_uprM.Value;
             string trans_m1 = trans_uprM1.Value;
+            string cfg_trans = is_t72m1 ? trans_m1 : trans_m;
             bool has_reflective_plates = (t72m1_super_composite_cheeks.Value && is_t72m1) || (t72m_super_composite_cheeks.Value && is_t72m);
             bool has_sosna = (super_fcs_t72m1.Value && is_t72m1) || (super_fcs_t72m.Value && is_t72m);
             bool is_soviet = (soviet_t72m1.Value && is_t72m1) || (soviet_t72m.Value && is_t72m);
@@ -439,7 +441,7 @@ namespace PactIncreasedLethality
             }
             // engine upgrades
 
-            if (engine_m1 != "V-46" && is_t72m1 || engine_m != "V-46" && is_t72m)
+            if (cfg_engine != "V-46")
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
                 Engine engine = this_vic_controller.engine;
@@ -447,41 +449,18 @@ namespace PactIncreasedLethality
 
                 this_vic_controller.engine.Initialize(this_vic_controller);
                 this_vic_controller.engine.Start();
+                Engines.Engine replacement_engine = Engines.T72Engines[cfg_engine];
 
-                if (engine_m1 == "V-84" && is_t72m1 || engine_m == "V-84" && is_t72m)
-                {
-                    engine.maxPower = 860;
-                    chassis._originalEnginePower = 860;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.31f;
-                    engine.throttleSmoothing = 0.55f;
-                }
-                if (engine_m1 == "V-92S2" && is_t72m1 || engine_m == "V-92S2" && is_t72m)
-                {
-                    engine.maxPower = 1000;
-                    chassis._originalEnginePower = 1000;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.38f;
-                    engine.throttleSmoothing = 0.49f;
-                }
-                if (engine_m1 == "V-92S2F" && is_t72m1 || engine_m == "V-92S2F" && is_t72m)
-                {
-                    engine.maxPower = 1100;
-                    chassis._originalEnginePower = 1100;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.41f;
-                    engine.throttleSmoothing = 0.47f;
-                }
-                if (engine_m1 == "Super" && is_t72m1 || engine_m == "Super" && is_t72m)
-                {
-                    engine.maxPower = 2000;
-                    chassis._originalEnginePower = 2000;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.58f;
-                    engine.throttleSmoothing = 0.33f;
-                }
+                chassis._originalEnginePower = replacement_engine.MaxPower;
+                engine.maxPower = replacement_engine.MaxPower;
+                engine.forcedInduction.useForcedInduction = replacement_engine.Turbocharged;
+
             }
             //
 
             // transmission upgrades
             // stock gearings: -14.73, 0, 8.173, 4.4, 3.485, 2.787, 2.027, 1.467, 1
-            if (trans_m1 != "Stock" && is_t72m1 || trans_m != "Stock" && is_t72m)
+            if (cfg_trans != "Stock")
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
                 Transmission trans = this_vic_controller.transmission;
@@ -491,30 +470,15 @@ namespace PactIncreasedLethality
 
                 trans.Initialize(this_vic_controller);
 
-                if (trans_m1 == "Reverse" && is_t72m1 || trans_m == "Reverse" && is_t72m)
-                {
-                    trans.reverseGears = new List<float> {-2.787f , -8.173f};
-                    trans.gears = new List<float> { -2.787f, -8.173f, 0, 8.173f, 4.4f, 3.485f, 2.787f, 2.027f, 1.467f, 1f };
-                    chassis._maxReverseSpeed = 30f;
-                    trans.reverseThrottleLimit = 1;
-                    cc.overspeedBrakeIntensity = 0.65f;
+                Transmissions.Trans reptrans = Transmissions.T72Transmissions[cfg_trans];
 
-                }
-                if (trans_m1 == "Super" && is_t72m1 || trans_m == "Super" && is_t72m)
-                {
-                    trans.forwardGears = new List<float> { 6.173f, 4.5f ,2.787f, 1.98f, 1.35f, 1f};
-                    trans.reverseGears = new List<float> { -1f, -1.35f, -1.98f,-2.787f, -4.5f ,-6.173f };
-                    trans.forwardThrottleLimits = new List<float> { 0.85f, 0.95f, 1, 1, 1, 1 };
-                    trans.gears = new List<float> { -1f, -1.35f, -1.98f, -2.787f, -4.5f, -6.173f, 0, 6.173f, 4.5f, 2.787f, 1.98f, 1.35f, 1f };
-                    trans.reverseThrottleLimit = 1;
-                    chassis._maxReverseSpeed = 70f;
-                    chassis._maxForwardSpeed = 25f;
-                    trans.shiftDuration = 0.105f;
-                    trans.shiftDurationRandomness = 0.05f;
-                    trans.postShiftBan = 1;
-                    cc.overspeedBrakeIntensity = 0.85f; // For some reason, the brake intensity also limits the reverse gear's throttle. Probably an oversight
-                    trans.transmissionType = Transmission.TransmissionType.Automatic;
-                }
+                trans.reverseGears = reptrans.ReverseGears;
+                trans.forwardGears = reptrans.ForwardGears;
+                trans.gears = reptrans.Gears;
+                trans.reverseThrottleLimit = reptrans.ReverseThrottleLimit;
+                chassis._maxForwardSpeed = reptrans.MaxForwardSpeed;
+                chassis._maxReverseSpeed = reptrans.MaxReverseSpeed;
+                cc.overspeedBrakeIntensity = reptrans.overspeedBrakeIntensity;
             }
             //
 
