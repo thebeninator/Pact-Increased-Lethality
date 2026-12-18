@@ -150,7 +150,7 @@ namespace PactIncreasedLethality
             {
                 MelonLogger.Msg("Loading default ammo for " + vic.FriendlyName);
             }
-
+            // engine //
             if (cfg_engine != "Stock")
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
@@ -159,25 +159,13 @@ namespace PactIncreasedLethality
 
                 this_vic_controller.engine.Initialize(this_vic_controller);
                 this_vic_controller.engine.Start();
+                Engines.Engine replacement_engine = Engines.T64Engines[cfg_engine];
 
-                if (cfg_engine == "6TD")
-                {
-                    engine.maxPower = 1000;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.38f;
-                    chassis._originalEnginePower = 1000;
-                    engine.throttleSmoothing = 0.49f;
-                    engine.maxRpmChange = 1100;
-                }
-                if (cfg_engine == "Super")
-                {
-                    engine.maxPower = 2000;
-                    chassis._originalEnginePower = 2000;
-                    engine.forcedInduction.maxPowerGainMultiplier = 0.58f;
-                    engine.throttleSmoothing = 0.33f;
-                    engine.maxRpmChange = 1700;
-
-                }
+                chassis._originalEnginePower = replacement_engine.MaxPower;
+                engine.maxPower = replacement_engine.MaxPower;
+                engine.forcedInduction.useForcedInduction = replacement_engine.Turbocharged;
             }
+            // transmission //
             if (cfg_trans != "Stock")
             {
                 VehicleController this_vic_controller = vic_go.GetComponent<VehicleController>();
@@ -188,30 +176,15 @@ namespace PactIncreasedLethality
 
                 trans.Initialize(this_vic_controller);
 
-                if (cfg_trans == "Reverse")
-                {
-                    trans.reverseGears = new List<float> { -2.787f, -8.173f };
-                    trans.gears = new List<float> { -2.787f, -8.173f, 0, 8.173f, 4.4f, 3.485f, 2.787f, 2.027f, 1.467f, 1f };
-                    chassis._maxReverseSpeed = 30f;
-                    trans.reverseThrottleLimit = 1;
-                    cc.overspeedBrakeIntensity = 0.65f;
+                Transmissions.Trans reptrans = Transmissions.T72Transmissions[cfg_trans];
 
-                }
-                if (cfg_trans == "Super")
-                {
-                    trans.forwardGears = new List<float> { 6.173f, 4.5f, 2.787f, 1.98f, 1.35f, 1f };
-                    trans.reverseGears = new List<float> { -1f, -1.35f, -1.98f, -2.787f, -4.5f, -6.173f };
-                    trans.forwardThrottleLimits = new List<float> { 0.85f, 0.95f, 1, 1, 1, 1 };
-                    trans.gears = new List<float> { -1f, -1.35f, -1.98f, -2.787f, -4.5f, -6.173f, 0, 6.173f, 4.5f, 2.787f, 1.98f, 1.35f, 1f };
-                    trans.reverseThrottleLimit = 1;
-                    chassis._maxReverseSpeed = 70f;
-                    chassis._maxForwardSpeed = 25f;
-                    trans.shiftDuration = 0.105f;
-                    trans.shiftDurationRandomness = 0.05f;
-                    trans.postShiftBan = 1;
-                    cc.overspeedBrakeIntensity = 0.85f;
-                    trans.transmissionType = Transmission.TransmissionType.Automatic;
-                }
+                trans.reverseGears = reptrans.ReverseGears;
+                trans.forwardGears = reptrans.ForwardGears;
+                trans.gears = reptrans.Gears;
+                trans.reverseThrottleLimit = reptrans.ReverseThrottleLimit;
+                chassis._maxForwardSpeed = reptrans.MaxForwardSpeed;
+                chassis._maxReverseSpeed = reptrans.MaxReverseSpeed;
+                cc.overspeedBrakeIntensity = reptrans.overspeedBrakeIntensity;
             }
 
             vic.AimablePlatforms[3].transform.Find("optic cover parent").gameObject.SetActive(false);
