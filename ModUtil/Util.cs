@@ -42,8 +42,7 @@ namespace ModUtil
             "leo2_menu"
         };
 
-        public static void MakeGhpcMat(
-            Material mat, Texture albedo, Texture occlusion, Texture normal, Texture smoothness, bool tracks = false)
+        public static void MakeGhpcMat(Material mat, bool tracks = false)
         {
             if (scorch_co == null)
             {
@@ -51,28 +50,28 @@ namespace ModUtil
                 scorch_nm = Resources.FindObjectsOfTypeAll<Texture>().Where(o => o.name == "scorch_nm").First();
             }
 
+            Texture sm = mat.GetTexture("_MetallicGlossMap");
+            Texture ao = mat.GetTexture("_OcclusionMap");
+            Texture albedo = mat.GetTexture("_MainTex");
+            Texture normal = mat.GetTexture("_BumpMap");
+
             mat.shader = tracks ? Shader.Find("TrackShader") : Shader.Find("GHPC/VehicleShader");
-            mat.EnableKeyword("_METALLICGLOSSMAP");
-            mat.EnableKeyword("_NORMALMAP");
-            mat.EnableKeyword("_ALPHATEST_ON");
+
+            mat.SetTexture("_Occlusion", ao);
+            mat.SetTexture("_Normal", normal);
+            mat.SetTexture("_Smoothness", sm);
 
             if (tracks)
             {
                 mat.SetTexture("_Colour", albedo);
                 mat.SetTexture("_MainTex", albedo);
-                mat.SetTexture("_Occlusion", occlusion);
-                mat.SetTexture("_Normal", normal);
-                mat.SetTexture("_Smoothness", smoothness);
-
-                return;
             }
-
-            mat.SetTexture("_Albedo", albedo);
-            mat.SetTexture("_Occlusion", occlusion);
-            mat.SetTexture("_Normal", normal);
-            mat.SetTexture("_Smoothness", smoothness);
-            mat.SetTexture("_ScorchAlbedo", scorch_co);
-            mat.SetTexture("_scorchnormal", scorch_nm);
+            else
+            {
+                mat.SetTexture("_Albedo", albedo);
+                mat.SetTexture("_ScorchAlbedo", scorch_co);
+                mat.SetTexture("_scorchnormal", scorch_nm);
+            }
         }
 
         public static void Reposition(Transform target, Transform to, bool delete_to = false, bool sendback = false)

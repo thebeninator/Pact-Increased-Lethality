@@ -364,14 +364,14 @@ namespace PactIncreasedLethality.Vics.BMP3
             };
 
             foreach (Compartment compartment in flammables_manager.Compartments)
-            {
+            {             
                 compartment.RegisterFlammablesManager(flammables_manager);
             }
 
-            bmp3_fuel_bay_compartment.TotalVolume = 0.2f;
-            bmp3_rear_bay_compartment.TotalVolume = 2f;
-            bmp3_hull_main_compartment.TotalVolume = 4f;
-            bmp3_turret_compartment.TotalVolume = 3f;
+            bmp3_fuel_bay_compartment.TotalVolume = 1f;
+            bmp3_rear_bay_compartment.TotalVolume = 1f;
+            bmp3_hull_main_compartment.TotalVolume = 7f;
+            bmp3_turret_compartment.TotalVolume = 6f;
 
             bmp3_turret_compartment.Parent = bmp3_hull_main_compartment;
             bmp3_turret_compartment.DetachThisFromParent = detachable;
@@ -387,13 +387,14 @@ namespace PactIncreasedLethality.Vics.BMP3
                     bmp2_turret_aar_armour.Find("AmmoRack_2000X7.62mm").GetComponent<FlammableItem>(),
                 },
                 TempGrowCoeff = 0.1f,
+                _fireMarker = bmp3_turret_follower.Find("flammables/generic turret flammable"),
                 MaxTempC = 2000f,
             };
 
             foreach (FlammableItem flammable in gun_2a72_flammable_cluster.Items)
             {
                 // artificially lowering these otherwise the turret tosses as soon as any of the feeds are sneezed at
-                flammable._tntEquivalent = flammable.name == "AmmoRack_340X30mmHE" ? 0.0165f : 0.01f;
+                //flammable._tntEquivalent = flammable.name == "AmmoRack_340X30mmHE" ? 0.0165f : 0.01f;
                 flammable.RegisterCluster(gun_2a72_flammable_cluster);
             }
 
@@ -405,7 +406,7 @@ namespace PactIncreasedLethality.Vics.BMP3
                     bmp3_turret_follower.Find("flammables/generic turret flammable").GetComponent<FlammableItem>()
                 },
                 _fireMarker = bmp3_turret_follower.Find("flammables/generic turret flammable"),
-                TempGrowCoeff = 1f,
+                TempGrowCoeff = 0.1f,
                 MaxTempC = 2000f,
             });
 
@@ -416,7 +417,7 @@ namespace PactIncreasedLethality.Vics.BMP3
                     bmp3_hull_follower.Find("flammables/generic hull flammable").GetComponent<FlammableItem>()
                 },
                 _fireMarker = bmp3_hull_follower.Find("flammables/generic hull flammable"),
-                TempGrowCoeff = 1f,
+                TempGrowCoeff = 0.1f,
                 MaxTempC = 2000f,
             });
 
@@ -1062,23 +1063,11 @@ namespace PactIncreasedLethality.Vics.BMP3
             Helpers.ProcessCVScripts(bmp3_turret_follower.Find("flammables"));
             Helpers.ProcessCVScripts(bmp3_hull_follower.Find("flammables"));
 
-            Material bmp3_material = Resources.FindObjectsOfTypeAll<Material>().Where(o => o.name == "MI_East_IFV_BMP3_01").First();
-            Material bmp3_track_material = Resources.FindObjectsOfTypeAll<Material>().Where(o => o.name == "MI_East_IFV_BMP3_02").First();
+            Material bmp3_material = Resources.FindObjectsOfTypeAll<Material>().Where(o => o.name == "BMP3 MAIN MAT").First();
+            Material bmp3_track_material = Resources.FindObjectsOfTypeAll<Material>().Where(o => o.name == "BMP3 TRACK MAT").First();
 
-            Util.MakeGhpcMat(bmp3_material,
-                albedo: bmp3_albedo,
-                occlusion: bmp3_occlusion,
-                normal: bmp3_normal,
-                smoothness: bmp3_sm
-            );
-
-            Util.MakeGhpcMat(bmp3_track_material,
-                albedo: bmp3_track_albedo,
-                occlusion: bmp3_track_occlusion,
-                normal: bmp3_track_normal,
-                smoothness: bmp3_track_sm,
-                tracks: true
-            );
+            Util.MakeGhpcMat(bmp3_material);
+            Util.MakeGhpcMat(bmp3_track_material ,tracks: true);
 
             CustomSpawnInfo bmp3_spawn_info = new CustomSpawnInfo()
             {              
