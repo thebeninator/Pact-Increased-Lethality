@@ -110,7 +110,7 @@ namespace PactIncreasedLethality
             //module_manager.Add("T62", new T62());
             //module_manager.Add("BMP2", new BMP2());
             module_manager.Add("BMP3", new BMP3());
-            module_manager.Add("BMP1", new BMP1());
+            //module_manager.Add("BMP1", new BMP1());
             //module_manager.Add("BTR60", new BTR60());
             //module_manager.Add("SuperFCS", new SuperFCS());
             //module_manager.Add("PactThermal", new PactThermal());
@@ -161,7 +161,7 @@ namespace PactIncreasedLethality
                 //T62.Init();
                 //T64A.Init();
                 //T64B.Init();
-                BMP1.Init();
+                //BMP1.Init();
                 //BMP2.Init();
                 //BTR60.Init();
                 BMP3.Init();

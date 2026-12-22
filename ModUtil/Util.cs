@@ -43,7 +43,7 @@ namespace ModUtil
         };
 
         public static void MakeGhpcMat(
-            ref Material mat, Texture albedo, Texture occlusion, Texture normal, Texture smoothness, bool tracks = false)
+            Material mat, Texture albedo, Texture occlusion, Texture normal, Texture smoothness, bool tracks = false)
         {
             if (scorch_co == null)
             {

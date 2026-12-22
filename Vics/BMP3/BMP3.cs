@@ -104,13 +104,13 @@ namespace PactIncreasedLethality.Vics.BMP3
             IList<LateFollow> bmp2_tc_ring_late_followers = bmp2_tc_ring_lft._lateFollowers;
 
             Transform bmp2_tc_ring_aar = bmp2_turret.Find("TC ring/CUPOLA");
-            Transform bmp2_tc_ring_aar_armour = bmp2_tc_ring_late_followers.Where(o => o.name == "CUPOLA").First().transform;
+            Transform bmp2_tc_ring_aar_armour = bmp2_tc_ring_late_followers.Where(o => o.name.Contains("CUPOLA")).First().transform;
 
             Transform bmp2_mantlet_aar = bmp2_turret.Find("Main gun/GUN");
             Transform bmp2_mantlet_aar_armour = bmp2_mantlet_late_followers[0].transform;
 
             Transform bmp2_turret_aar = bmp2_turret.Find("TURRET");
-            Transform bmp2_turret_aar_armour = bmp2_turret_late_followers.Where(o => o.name == "TURRET").First().transform;
+            Transform bmp2_turret_aar_armour = bmp2_turret_late_followers.Where(o => o.name == "TURRET_TURRET").First().transform;
 
             Transform bmp3 = vic.transform.Find("bempeh3(Clone)");
             Transform bmp3_hull = bmp3.transform.Find("RIG/HULL");
@@ -1065,14 +1065,14 @@ namespace PactIncreasedLethality.Vics.BMP3
             Material bmp3_material = Resources.FindObjectsOfTypeAll<Material>().Where(o => o.name == "MI_East_IFV_BMP3_01").First();
             Material bmp3_track_material = Resources.FindObjectsOfTypeAll<Material>().Where(o => o.name == "MI_East_IFV_BMP3_02").First();
 
-            Util.MakeGhpcMat(ref bmp3_material,
+            Util.MakeGhpcMat(bmp3_material,
                 albedo: bmp3_albedo,
                 occlusion: bmp3_occlusion,
                 normal: bmp3_normal,
                 smoothness: bmp3_sm
             );
 
-            Util.MakeGhpcMat(ref bmp3_track_material,
+            Util.MakeGhpcMat(bmp3_track_material,
                 albedo: bmp3_track_albedo,
                 occlusion: bmp3_track_occlusion,
                 normal: bmp3_track_normal,
